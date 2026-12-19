@@ -45,6 +45,30 @@ jobs:
         run: |
           unzip -o BassChromaticTuner_Complete_Android_Project.zip
 
+      - name: Fix Java Kotlin compatibility
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          p = Path("BassChromaticTuner/app/build.gradle.kts")
+          s = p.read_text()
+
+          s = s.replace(
+              "    defaultConfig {",
+              """    compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+              kotlinOptions {
+                  jvmTarget = "17"
+              }
+              defaultConfig {"""
+          )
+
+          p.write_text(s)
+          print("Java and Kotlin targets aligned to 17")
+          PY
+
       - name: Build APK
         run: |
           cd BassChromaticTuner
